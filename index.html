@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>二分カラテ師範とバブル相撲部屋 〜しらみつぶし線形探索の乱〜</title>
+  <meta name="description" content="のアルゴリズム（線形探索・二分探索・バブルソート）をシュール＆爆笑世界観で学べるゲーム型演習Webアプリ。共通テストDNCL表記準拠。">
+  <link rel="stylesheet" href="./lego-base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="./lego-suite.css">
+</head>
+<body>
+
+  <!-- BGMトグルボタン -->
+  <button id="btn-bgm" class="bgm-btn" onclick="toggleBgm()">🎵 BGM: ON</button>
+
+  <!-- ============================================================
+       ① タイトル画面
+  ============================================================ -->
+  <div class="screen active" id="screen-title">
+    <div class="title-container">
+      <div class="title-badge">高校「情報I」アルゴリズム特化演習</div>
+      
+      <div class="title-hero-wrap">
+        <img src="./karate_sumo_title.jpg" alt="二分カラテ師範とバブル相撲部屋" class="title-hero-img">
+      </div>
+
+      <h1 class="game-title">二分カラテ師範とバブル相撲部屋</h1>
+      <div class="game-subtitle">〜 しらみつぶし線形探索の乱 〜</div>
+
+      <div class="story-box">
+        🥋 <strong>電脳サイバー猫道場に集いしアルゴリズム猛者たち！</strong><br>
+        「現場百回！1人ずつ地道に尋問する<strong>しらみつぶし刑事猫</strong>」<br>
+        「せいっ！配列の真ん中を一刀両断チョップで叩き割る<strong>二分カラテ師範猫</strong>」<br>
+        「どすこい！隣り合う力士が突っ張り合って最重量級が右端に確定する<strong>バブル相撲部屋</strong>」<br>
+        シュールで爆笑の門下生たちと共に、共通テスト最難関アルゴリズムを完全制覇せよ！
+      </div>
+
+      <div class="difficulty-selection">
+        <button class="diff-btn beginner" onclick="startStage('beginner')">
+          <div class="diff-left">
+            <div class="diff-icon">🕵️</div>
+            <div>
+              <div class="diff-name">初級（しらみつぶし刑事：線形探索編）</div>
+              <div class="diff-desc">地道な聞き込み・一致条件・フラグ・番兵法（全4問）</div>
+            </div>
+          </div>
+          <div class="diff-badge">SET 01〜04</div>
+        </button>
+
+        <button class="diff-btn intermediate" onclick="startStage('intermediate')">
+          <div class="diff-left">
+            <div class="diff-icon">🥋</div>
+            <div>
+              <div class="diff-name">中級（二分カラテ師範：二分探索編）</div>
+              <div class="diff-desc">昇順の掟・中央値mid・範囲粉砕・O(log2N)（全5問）</div>
+            </div>
+          </div>
+          <div class="diff-badge">SET 05〜09</div>
+        </button>
+
+        <button class="diff-btn advanced" onclick="startStage('advanced')">
+          <div class="diff-left">
+            <div class="diff-icon">🤼</div>
+            <div>
+              <div class="diff-name">上級（バブル相撲部屋：整列・ソート編）</div>
+              <div class="diff-desc">花道tempスワップ・隣接突っ張り・選択ソート（全5問）</div>
+            </div>
+          </div>
+          <div class="diff-badge">SET 10〜14</div>
+        </button>
+
+        <button class="diff-btn" style="border-color: var(--neon-purple);" onclick="startStage('all')">
+          <div class="diff-left">
+            <div class="diff-icon">🏆</div>
+            <div>
+              <div class="diff-name">道場破り（全14問フルコース天下統一）</div>
+              <div class="diff-desc">線形探索からバブル相撲まで一気に腕試し！</div>
+            </div>
+          </div>
+          <div class="diff-badge">ALL 14</div>
+        </button>
+      </div>
+
+      <div style="margin-top: 12px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; width:100%;">
+        <button type="button" id="btn-suite-mock" style="flex:1; min-width:165px; padding:12px 16px; border-radius:12px; font-weight:900; cursor:pointer; background:rgba(15,23,42,0.88); border:2px solid #38bdf8; color:#38bdf8; font-size:0.96rem; box-shadow:0 0 12px rgba(56,189,248,0.28);">📋 共通テスト演習</button>
+        <button type="button" id="btn-suite-hub" style="flex:1; min-width:150px; padding:12px 16px; border-radius:12px; font-weight:900; cursor:pointer; background:rgba(15,23,42,0.88); border:2px solid #f472b6; color:#f472b6; font-size:0.96rem; box-shadow:0 0 12px rgba(244,114,182,0.28);">🔥 特訓＆推し</button>
+      </div>
+
+      <div class="title-footer">
+        BGM: 魔王魂 | 共通テスト用プログラム表記（DNCL）準拠
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ② ゲーム画面
+  ============================================================ -->
+  <div class="screen" id="screen-game">
+    <div class="game-container">
+      
+      <!-- HUD -->
+      <div class="hud-panel">
+        <div class="hud-item">
+          <div class="hud-label">気合 (LIFE)</div>
+          <div class="hp-container">
+            <div class="hp-fill" id="hp-bar" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="hud-item">
+          <div class="hud-label">SCORE</div>
+          <div class="hud-val" id="hud-score" style="color: var(--neon-gold);">0</div>
+        </div>
+
+        <div class="hud-item">
+          <div class="hud-label">ROUND</div>
+          <div class="hud-val" id="hud-set" style="color: var(--neon-cyan);">1 / 5</div>
+        </div>
+
+        <div class="hud-item">
+          <div class="hud-label">制限時間</div>
+          <div class="timer-val" id="timer-display">30</div>
+        </div>
+      </div>
+
+      <!-- 問題ヘッダー -->
+      <div class="q-header">
+        <div class="q-tag" id="q-stage-tag">📍 初級（しらみつぶし刑事：線形探索）</div>
+        <button class="btn-hint" onclick="openHintModal()">💡 師範＆刑事の助言</button>
+      </div>
+
+      <div class="q-title" id="q-title">線形探索の基本：容疑者の一致判定</div>
+
+      <!-- コードモニター -->
+      <div class="code-monitor" id="code-monitor-box">
+        <div class="code-header">
+          <div class="code-dot red"></div>
+          <div class="code-dot yellow"></div>
+          <div class="code-dot green"></div>
+          <span class="code-filename">algorithm_dojo.dncl</span>
+        </div>
+        <div class="code-content" id="code-display"></div>
+      </div>
+
+      <!-- トレース表（問題中に表示可能な場合） -->
+      <div class="trace-panel" id="trace-panel-box" style="display: none;">
+        <table class="trace-table" id="trace-table-el">
+          <thead id="trace-thead"></thead>
+          <tbody id="trace-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- 問題文 -->
+      <div class="q-text" id="q-text">容疑者リスト Data から犯人 sagasu を先頭から1人ずつ地道に探すとき、【？】に入る正しい条件式はどれ？</div>
+
+      <!-- 選択肢エリア（4択） -->
+      <div class="choices-grid" id="choices-area"></div>
+
+      <!-- 並び替えエリア -->
+      <div class="sort-container" id="sort-area" style="display: none;">
+        <div id="sort-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        <button class="btn-sort-submit" onclick="submitSortAnswer()">🥋 この順番で技を繰り出すニャ！</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ③ 回答フィードバックモーダル
+  ============================================================ -->
+  <div class="feedback-overlay" id="feedback-overlay">
+    <div class="feedback-card" id="feedback-card">
+      <div class="feedback-header">
+        <div class="feedback-icon" id="feedback-icon">🎉</div>
+        <div class="feedback-title" id="feedback-title">見事ニャ！一本！</div>
+      </div>
+      <div class="feedback-body" id="feedback-body"></div>
+      <button class="btn-next-q" onclick="closeFeedbackAndNext()">次の対局へ進む ➔</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ④ リザルト画面
+  ============================================================ -->
+  <div class="screen" id="screen-result">
+    <div class="result-container">
+      
+      <div class="result-hero-wrap">
+        <img src="./karate_sumo_clear.jpg" alt="黄金マグロ獲得！道場完全制覇！" class="result-hero-img">
+      </div>
+
+      <div class="result-rank-title" id="result-rank-title">👑 天下無双！アルゴリズム免許皆伝！</div>
+      <div class="result-rank-sub" id="result-rank-sub">しらみつぶし・二分チョップ・バブル相撲を極め、黄金マグロを掴み取った！</div>
+
+      <div class="result-stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">TOTAL SCORE</div>
+          <div class="stat-value" id="result-score">1000</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">ACCURACY</div>
+          <div class="stat-value" id="result-accuracy">100%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">CLEARED ROUNDS</div>
+          <div class="stat-value" id="result-rooms">5 / 5</div>
+        </div>
+      </div>
+
+      <!-- Google Classroom あいことば -->
+      <div class="password-box">
+        <div class="password-title">Google Classroomの解答に以下の「あいことば」を入力してください。</div>
+        <div class="password-inner">
+          <div class="password-text" id="password-display">二分チョップとバブル相撲</div>
+          <button class="btn-copy" onclick="copyPassword()">📋 あいことばをコピー</button>
+        </div>
+      </div>
+
+      <!-- 不正解復習セクション -->
+      <div class="review-section" id="review-section" style="display: none;">
+        <div class="review-header-wrap">
+          <div class="review-heading">
+            <span>🥋</span> 痛恨の反則負け（不正解）問題の復習
+          </div>
+          <button class="btn-retry-wrong" onclick="retryWrongQuestionsOnly()">🔥 間違えた問題だけ再特訓！</button>
+        </div>
+
+        <div class="review-cards-list" id="review-cards-list"></div>
+      </div>
+
+      <!-- アクションボタン -->
+      <div class="result-actions">
+        <button type="button" class="btn-action" data-suite-open="mock" style="background: rgba(56,189,248,0.16); border: 2px solid #38bdf8; color: #38bdf8;">📋 共通テスト演習</button>
+        <button class="btn-action" onclick="returnToTitle()">🏠 道場入口へ戻る</button>
+        <button class="btn-action" style="background: var(--neon-gold); color: #000;" onclick="replayCurrentStage()">🔁 もう一度稽古する</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ⑤ 復習用トレース表モーダル
+  ============================================================ -->
+  <div class="review-trace-overlay" id="review-trace-overlay">
+    <div class="review-trace-modal">
+      <div class="review-trace-header">
+        <div class="review-trace-title" id="review-trace-title">🔍 変数トレース演武検証</div>
+        <button class="btn-close-modal" onclick="closeReviewTraceModal()">✕</button>
+      </div>
+
+      <div class="code-monitor">
+        <div class="code-content" id="review-trace-code"></div>
+      </div>
+
+      <div class="review-trace-controls">
+        <button class="btn-step" id="btn-trace-prev" onclick="stepReviewTrace(-1)">◀ 前のステップ</button>
+        <span id="review-trace-step-text" style="color: var(--neon-gold); font-family: var(--font-code); font-weight: bold;">Step: 1 / 1</span>
+        <button class="btn-step" id="btn-trace-next" onclick="stepReviewTrace(1)">次のステップ ▶</button>
+      </div>
+
+      <div class="trace-panel">
+        <table class="trace-table" id="review-trace-table">
+          <thead id="review-trace-thead"></thead>
+          <tbody id="review-trace-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="./lego-audio.js"></script>
+  <script src="./lego-ui.js"></script>
+  <script src="questions.js"></script>
+  <script src="main.js"></script>
+  <script src="./lego-suite.js"></script>
+  <script src="./suite_exam.js"></script>
+</body>
+</html>
