@@ -210,6 +210,68 @@
                     { label: 'オ', title: '空欄［オ］：要素数4のバブルソートにおける合計比較回数（3+2+1）', opts: ['6', '4', '8', '12'], ans: 0, hint: '4 × 3 ÷ 2 ＝ 3 + 2 + 1！', exp: '比較回数は 3 ＋ 2 ＋ 1 ＝ <strong>6回</strong> です。' },
                     { label: 'カ', title: '空欄［カ］：データ件数 n が2倍になったときのバブルソート最大比較回数の増え方', opts: ['約4倍', '約2倍', '最大+1回', '変化なし'], ans: 0, hint: 'n² に比例（O(n²)）するので、nが2倍になると 2² 倍になる！', exp: 'O(n²) のアルゴリズムはデータ数が2倍になると計算量が <strong>約4倍</strong>（10倍なら約100倍）に増えます。' }
                 ]
+            },
+            {
+                shortName: '類題3（2027予想）：バブル早期終了フラグ改良 ＆ 二分探索の+1忘れ無限ループ',
+                badge: '改良バブル比較＆無限ループ罠SVG・2027未出題大穴直撃（全6空欄）',
+                rescueSteps: [
+                    { head: 'STEP 1：交換ゼロなら即打ち切り（changed==0）', body: '完全昇順済み <code>[10,20,30,40]</code> はパス1の<b>3回比較</b>で交換ゼロ→即終了！<code>[10,30,20,40]</code> は 3+2＝<b>5回</b>！' },
+                    { head: 'STEP 2：二分探索の +1 忘れは無限ループ！', body: '<code>left=6, right=7</code> で <code>mid=(6+7)÷2=6</code>。<code>left ← mid</code> だと永遠に <code>6</code> のまま止まらない！正しくは <b>mid + 1</b>！' },
+                    { head: 'STEP 3：二分探索の大前提は「整列済み」', body: '未整列配列では中央値より大きいか小さいかで半分を切り捨てる前提が崩壊する！' }
+                ],
+                passageHtml: `
+                    <p class="ls-passage-text">
+                        2026年本試験の「比較回数削減のコード改良」トレンドをバブルソートと二分探索へ応用しよう。要素数 <code>n = 4</code> の配列を昇順に並べるバブルソートに交換有無フラグ <code>changed</code> を導入し、1パス終了時に <span class="ls-blank-chip" id="ls-chip-0">ア</span> であれば整列完了とみなして外側ループを打ち切る改良を行う（<strong>図1・表1</strong>）。すでに完全昇順の <code>[10, 20, 30, 40]</code> ならわずか <span class="ls-blank-chip" id="ls-chip-1">イ</span> 回の比較で終了し、1箇所だけ逆転した <code>[10, 30, 20, 40]</code> なら合計 <span class="ls-blank-chip" id="ls-chip-2">ウ</span> 回の比較で完了する。
+                    </p>
+
+                    <div class="ls-figure-box">
+                        <div class="ls-figure-title">🥋 図1：バブル早期終了改良 vs 二分探索「+1忘れ無限ループ」＆ 表1：比較回数まとめ</div>
+                        <div class="ls-fig-grid2">
+                            <div class="ls-fig-sub">
+                                <div class="ls-fig-cap">図1：+1 忘れバグで left=6, right=7 が固定！</div>
+                                <svg class="ls-svg-light" viewBox="0 0 264 134" aria-label="バブル早期終了と二分探索無限ループ図">
+                                    <!-- 上段：バブル改良 -->
+                                    <rect x="6" y="6" width="252" height="54" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/>
+                                    <text x="132" y="21" text-anchor="middle" font-size="8.5" font-weight="900" fill="#14532d">改良バブル：[10, 30, 20, 40] (n=4)</text>
+                                    <text x="132" y="36" text-anchor="middle" font-size="8" fill="#1e293b">パス1: 3回比較(30⇄20交換, changed=1)</text>
+                                    <text x="132" y="51" text-anchor="middle" font-size="8" font-weight="900" fill="#15803d">パス2: 2回比較(交換0, ［ア］)→計［ウ］回終了!</text>
+                                    <!-- 下段：二分探索+1忘れバグ -->
+                                    <rect x="6" y="68" width="252" height="60" rx="6" fill="#fff1f2" stroke="#dc2626" stroke-width="1.6"/>
+                                    <text x="132" y="83" text-anchor="middle" font-size="8.5" font-weight="900" fill="#991b1b">⚠️ 二分探索バグ：left ← mid（+1忘れ!）</text>
+                                    <rect x="24" y="90" width="96" height="18" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+                                    <text x="72" y="102" text-anchor="middle" font-size="8" font-weight="800" fill="#991b1b">left=6, right=7</text>
+                                    <text x="135" y="102" text-anchor="middle" font-size="9" font-weight="900" fill="#dc2626">→</text>
+                                    <rect x="148" y="90" width="96" height="18" rx="4" fill="#fef3c7" stroke="#d97706"/>
+                                    <text x="196" y="102" text-anchor="middle" font-size="8" font-weight="800" fill="#92400e">mid=(6+7)÷2=6</text>
+                                    <text x="132" y="122" text-anchor="middle" font-size="8" font-weight="900" fill="#dc2626">再び left←6 のまま永久ループ！正しくは［エ］</text>
+                                </svg>
+                            </div>
+                            <div class="ls-fig-sub">
+                                <div class="ls-fig-cap">表1：標準バブル vs 早期終了改良（n=4）</div>
+                                <table class="ls-table">
+                                    <thead><tr><th>初期配列 (n=4)</th><th>標準版</th><th>改良版</th></tr></thead>
+                                    <tbody>
+                                        <tr><td><code>[10,20,30,40]</code></td><td>6回</td><td class="hl-blank">［イ］回</td></tr>
+                                        <tr><td><code>[10,30,20,40]</code></td><td>6回</td><td class="hl-blank">［ウ］回</td></tr>
+                                        <tr><td><code>[40,30,20,10]</code></td><td>6回</td><td>6回</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="ls-passage-text">
+                        続いて昇順配列（添字 <code>0〜7</code>）への二分探索では、<code>A[mid] &lt; key</code> のとき新しい左端を <code>left ←</code> <span class="ls-blank-chip" id="ls-chip-3">エ</span> へ更新する必要がある。もし <code>+ 1</code> を忘れて <code>left ← mid</code> と誤記したまま最大値より大きい未登録の <code>key</code> を探すと、<code>left = 6, right = 7</code> になった時点で <span class="ls-blank-chip" id="ls-chip-4">オ</span>。なお、未整列の配列へ二分探索を直接適用できない理由は <span class="ls-blank-chip" id="ls-chip-5">カ</span> である。
+                    </p>
+                `,
+                blanks: [
+                    { label: 'ア', title: '空欄［ア］：改良版バブルソートで1パス中に交換が無かったことを判定し終了する条件', opts: ['changed == 0', 'changed == 1', 'j == n - 1', 'i == 0'], ans: 0, hint: 'パスの最初に changed = 0 にして、交換したら 1 に変える。交換ゼロのままなら？', exp: '1度も交換が起きなかった（<strong>changed == 0</strong>）ならすでに昇順完了のため早期終了できます。' },
+                    { label: 'イ', title: '空欄［イ］：完全昇順済み [10, 20, 30, 40] に対する改良版バブルソートの比較回数', opts: ['3', '6', '4', '1'], ans: 0, hint: 'パス1で隣接3組（10-20, 20-30, 30-40）を比べて交換ゼロ→その場で終了！', exp: 'パス1の <strong>3回</strong> 比較だけで交換ゼロを確認して終了します（標準版6回の半分！）。' },
+                    { label: 'ウ', title: '空欄［ウ］：[10, 30, 20, 40] に対する改良版バブルソートの合計比較回数', opts: ['5', '3', '6', '4'], ans: 0, hint: 'パス1は3回比較（30と20を交換→changed=1）、パス2は2回比較（交換0→終了）！', exp: 'パス1（3回）＋ パス2（2回）＝ 合計 <strong>5回</strong> で早期終了します。' },
+                    { label: 'エ', title: '空欄［エ］：二分探索で A[mid] < key のとき中央も除外して右半分へ絞る更新式', opts: ['mid + 1', 'mid', 'mid - 1', 'left + 1'], ans: 0, hint: 'A[mid] 自身はすでに key より小さいと分かったので1つ右から探す！', exp: '左端を <strong>mid + 1</strong> に進めることで毎回確実に探索範囲が縮まります。' },
+                    { label: 'オ', title: '空欄［オ］：left ← mid（+1忘れ）のまま存在しない最大値超えを探した際の挙動（図1）', opts: ['mid が 6 のまま変わらず無限ループになる', '比較回数が1回増えて正常に未発見を返す', 'right が負の数になり配列外エラーで落ちる', '先頭の要素 A[0] が誤って一致扱いになる'], ans: 0, hint: '(6 + 7) ÷ 2 の整数商は常に 6！left に 6 を代入し直しても何も変わらない！', exp: '整数商 (6+7)÷2 = 6 のため left=6, right=7 が永遠に更新されず<strong>無限ループ</strong>に陥ります。' },
+                    { label: 'カ', title: '空欄［カ］：未整列の配列に二分探索を直接適用してはいけない根本理由', opts: ['大小の偏りで探索範囲を半分に絞る前提が成り立たないため', '未整列の配列では中央の添字 mid の割り算が実行できないため', '未整列の配列は1次元ではなく常に2次元配列として扱われるため', '二分探索は要素数がちょうど2のべき乗個でないと動かないため'], ans: 0, hint: '「中央より小さければ左半分にしかない」と断言できるのは並んでいるから！', exp: '<strong>大小順に並んでいるからこそ片側半分を安全に切り捨てられる</strong>ため、事前の整列が絶対条件です。' }
+                ]
             }
         ],
         redPenCases: [
